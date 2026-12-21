@@ -8,10 +8,13 @@
  <div class="field-bill"><h3>Список закупок</h3><label id="field-journals"><input type="checkbox"> Учитывать журналы</label><ul id="field-materials"></ul><button type="button" id="field-prices">Цены и города закупки ↓</button></div>
  <div class="field-ledger"><h3>Чистая прибыль</h3><strong id="field-profit"></strong><small id="field-cost"></small><form><label id="field-volume-label" for="field-volume"></label><input id="field-volume" type="number" required step="1"><button>Пересчитать</button></form><button type="button" id="field-overlay">Открыть поверх игры</button><small id="field-status" role="status"></small></div>`;
  host.prepend(sheet);
+ const trainingButton=byId('craft-training');
+ sheet.querySelector('.field-recipe').append(trainingButton);
  const input=byId('field-volume'), search=byId('field-search'), journal=byId('field-journals').firstElementChild;
  let current, matches=[];
  function render(){
   const {recipe,config,result,server}=CraftApp.snapshot();if(!result)return;
+  trainingButton.hidden=!window.TrainingPlanner.nodesFor(recipe).length;
   const field=byId('quantity').disabled?'focus-budget':'quantity', source=byId(field);
   const identity=[recipe.id,server,field].join('|');
   if(identity!==current || document.activeElement!==input)input.value=source.value;

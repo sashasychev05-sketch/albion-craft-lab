@@ -196,6 +196,15 @@ CraftApp.editMaterial=(id,patch)=>{if(!lastResult.bill.some(m=>m.id===id))throw 
 CraftApp.editMaterials=changes=>{if(!Array.isArray(changes)||changes.some(x=>!x?.patch||!lastResult.bill.some(m=>m.id===x.id)||Object.hasOwn(x.patch,'city')&&!cities.includes(x.patch.city)))throw Error('Закупка изменилась или город недоступен.');for(const x of changes)writeMaterial(x.id,x.patch);persist();render();};
 CraftApp.setCityAllocation=patch=>{const active=cfg.saleAllocationMode==='demand'||cfg.saleSplits!=null;const next=Object.hasOwn(patch,'saleAllocationMode')?patch.saleAllocationMode==='demand'||patch.saleAllocationMode==='manual':active;if(!active&&next)cfg.singleSale={sellCity:cfg.sellCity,salePrice:cfg.salePrice,manualSale:!!cfg.manualSale,quality:cfg.quality,saleMode:cfg.saleMode};for(const key of ['purchaseSplits','saleSplits','saleAllocationMode','saleDemand','purchaseAuto'])if(Object.hasOwn(patch,key))cfg[key]=ScenarioMath.clone(patch[key]);if(active&&!next){const old=cfg.singleSale;if(old&&old.quality===cfg.quality&&old.saleMode===cfg.saleMode)Object.assign(cfg,{sellCity:old.sellCity,salePrice:old.salePrice,manualSale:old.manualSale});else saleFromMarket();delete cfg.singleSale;$('sell-city').value=cfg.sellCity;$('sale-price').value=cfg.salePrice||'';}persist();render();};
 CraftApp.allocationSaleQuote=allocationSaleQuote;
+// Transfer only the prices used by a planner, retaining newer quotes already in the workshop.
+CraftApp.importMarket=(server,market,lines)=>{
+ if(server!==state.server)return;
+ for(const {id,city} of lines){
+  const key=[id,city,1].join('|'),row=market.row(server,id,city,1),h=market.history(server,id,city,1);
+  if(row)state.quotes[key]=M.merge(quoteRow(id,city,1),row);
+  if(h&&(!state.histories[key]||h.to>=state.histories[key].to))state.histories[key]=h;
+ }
+};
 CraftApp.allocationBuyQuote=(id,city)=>marketPrice(id,city,purchaseQuality(lastResult.bill.find(m=>m.id===id)));
 CraftApp.defaultDraft=id=>{const r=D.recipes.find(x=>x.id===id);if(!r)throw Error('Предмет не найден.');const mode=r.kind==='bags'?'gear':r.kind,config=defaults(r);config.manualReturn=false;config.rrr=config.craftPlace==='hideout'?E.hideoutReturn(config.hideoutBaseReturn,config.focus):E.returnRate(mode,config.craftCity,config.focus,r.category,config.craftPlace,config.dailyBonus);return {mode,recipeId:r.id,config,overrides:{},craftSites:{},stationTariffs:{},search:''};};
 CraftApp.cancelMarket=()=>{clearTimeout(refreshTimer);refreshTimer=null;refreshSeq++;refreshController?.abort();loadingKey=null;$('refresh').disabled=false;$('refresh').textContent='↻ Обновить цены';};

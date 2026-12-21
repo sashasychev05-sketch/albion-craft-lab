@@ -4,7 +4,21 @@ function key(server,id,city,q,action){if(!servers.includes(server)||!/^[A-Z0-9_@
 function create(storage,now=()=>Date.now()){
  let data={version:1,entries:{}};const raw=storage.getItem(KEY);if(raw){data=JSON.parse(raw);if(data?.version!==1||!data.entries||typeof data.entries!=='object'||Array.isArray(data.entries))throw Error('Не удалось прочитать «Мои цены». Исходные записи сохранены.');for(const [k,x]of Object.entries(data.entries)){const parts=k.split('|');if(parts.length!==5||key(...parts)!==k||!x||!Number.isFinite(x.price)||x.price<=0||x.price>1e12||!Number.isFinite(Date.parse(x.timestamp))||!['manual','market','scanner'].includes(x.source))throw Error('В «Моих ценах» повреждена запись. Исходные записи сохранены.');}}
  function persist(next){storage.setItem(KEY,JSON.stringify(next));data=next;}
- function set(server,id,city,q,action,price){const k=key(server,id,city,q,action),next=clone(data);if(price===null)delete next.entries[k];else{price=Number(price);if(!Number.isFinite(price)||price<=0||price>1e12)throw Error('Введите цену больше нуля.');next.entries[k]={price,timestamp:new Date(now()).toISOString(),source:'manual'};}persist(next);return clone(next.entries[k]||null);}
+ function setMany(rows){
+  const next={...data,entries:{...data.entries}},timestamp=new Date(now()).toISOString();
+  for(const row of rows){
+   const address=key(row.server,row.id,row.city,row.quality,row.action);
+   if(row.price===null){delete next.entries[address];continue;}
+   const price=Number(row.price);
+   if(!Number.isFinite(price)||price<=0||price>1e12)throw Error('Введите цену больше нуля.');
+   next.entries[address]={price,timestamp,source:'manual'};
+  }
+  persist(next);
+ }
+ function set(server,id,city,q,action,price){
+  setMany([{server,id,city,quality:q,action,price}]);
+  return clone(data.entries[key(server,id,city,q,action)]||null);
+ }
  function timestampMs(value){
   if(typeof value==='number')return value;
   if(typeof value!=='string')return NaN;
@@ -60,7 +74,7 @@ function create(storage,now=()=>Date.now()){
   return {...quote,price:entry.price,age,manual:manual||undefined,fromBook:true,fromScanner:entry.source==='scanner',timestamp:entry.timestamp,bookTimestamp:entry.timestamp,reason:'',
    sourceLabel:(entry.source==='scanner'?'Считано с рынка':'Мои цены')+' · '+new Date(entry.timestamp).toLocaleString('ru-RU')};
  }
- return {set,resolve,observe,observeServer,snapshot:()=>clone(data),get(server,id,city,q,action){return clone(data.entries[key(server,id,city,q,action)]||null);}};
+ return {set,setMany,resolve,observe,observeServer,snapshot:()=>clone(data),get(server,id,city,q,action){return clone(data.entries[key(server,id,city,q,action)]||null);}};
 }
 const api={KEY,key,create};root.PriceBookMath=api;if(typeof module!=='undefined')module.exports=api;
 if(root.localStorage)try{

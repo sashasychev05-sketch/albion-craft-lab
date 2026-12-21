@@ -1,0 +1,177 @@
+/* Compact goal controls keep the tier comparison in view at the station. */
+#training-content {
+  --train-soft:color-mix(in srgb,var(--green) 9%,var(--panel));
+  --train-outline:color-mix(in srgb,var(--green) 60%,var(--line));
+  --train-text:color-mix(in srgb,var(--ink) 35%,var(--muted));
+  font-variant-numeric:tabular-nums;
+}
+#training-content .train-layout {
+  display:grid;
+  grid-template-columns:clamp(280px,28cqw,345px) minmax(0,1fr);
+  align-items:start;
+  gap:16px;
+  margin-bottom:16px;
+}
+#training-content :is(h2,h3,p) {margin:0}
+#training-content .hint {color:var(--train-text);font-size:12px}
+#training-content .field {margin:0;min-width:0;color:var(--train-text);font-weight:500;line-height:1.35}
+#training-content .field :is(input,select) {width:100%;margin:4px 0 0;min-width:0;font-size:13px;font-weight:500}
+#training-content .field select {text-overflow:ellipsis}
+#training-content .flow-steps {display:grid;gap:12px}
+#training-content #train-goal {display:grid;gap:12px;min-width:0}
+#train-goal>.block-summary[hidden],#training-content [hidden] {display:none!important}
+#training-content .step-card h2 {margin-bottom:0}
+#train-goal .item-picker-trigger {overflow:hidden}
+#train-goal .picker-trigger-text {white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.train-pair,.train-level-inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.train-level-inputs {grid-template-columns:1fr 1fr 1.15fr}
+#training-content .train-level-inputs input {font-size:16px;font-weight:600}
+.train-shortcuts,.train-options,.train-market,.train-scope,.train-title,.train-plan-actions,.train-bill-heading,.train-advice-foot {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.train-toggle {display:inline-flex;align-items:center;gap:6px;min-height:24px;font-size:12px;color:var(--ink);cursor:pointer}
+.train-toggle input[type=checkbox] {margin:0!important;width:16px!important;height:16px!important;accent-color:var(--green)}
+.train-link,.character-train {
+  border:none;
+  padding:4px 0;
+  background:transparent;
+  font:600 12px/1.35 'Segoe UI',sans-serif;
+  color:var(--green);
+  text-decoration:underline;
+  text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+.train-link:hover,.character-train:hover {text-decoration-color:currentColor}
+.train-link:disabled {color:var(--muted);cursor:default;text-decoration:none}
+.train-shortcuts {gap:5px;margin-top:-5px}
+.train-shortcuts .train-link {margin-right:auto}
+.train-shortcuts [data-train-add],.train-ranks [data-train-expand] {
+  font:600 12px 'Segoe UI',sans-serif;
+  background:var(--game-field);
+  border:1px solid var(--line);
+  padding:4px 7px;
+  border-radius:4px;
+  color:var(--ink);
+  cursor:pointer;
+}
+.train-shortcuts [data-train-add]:hover,.train-ranks [data-train-expand]:hover {background:var(--game-head)}
+#train-unlocks:empty {display:none}
+#train-settings .fold-body,#train-observed .fold-body {display:grid;gap:12px}
+#training-content #train-settings {margin:0}
+.train-results {display:grid;gap:12px;min-width:0}
+.train-advice,.train-comparison {
+  border:1px solid var(--line);
+  border-radius:5px;
+  background:var(--panel);
+  padding:16px 18px;
+  min-width:0;
+}
+.train-advice {display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+.train-advice>div:first-child {flex:1 1 200px;min-width:0}
+.train-advice.is-ready {background:var(--train-soft);border-color:var(--train-outline);box-shadow:inset 4px 0 var(--green)}
+.train-winner,.train-row-item,#train-chosen {display:flex;align-items:center;gap:10px;text-align:left;min-width:0}
+.train-winner>div,.train-row-item>div,#train-chosen>div {min-width:0;overflow-wrap:anywhere}
+.train-kicker {display:block;color:var(--green);font-size:12px;font-weight:700}
+.train-advice h3 {font:600 clamp(18px,1.8cqw,24px)/1.2 Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+#training-content .train-winner h3 {margin:3px 0}
+#training-content .train-advice p {font:400 12px/1.5 'Segoe UI',sans-serif;color:var(--train-text)}
+.train-win-amount {text-align:right}
+.train-win-amount strong {font-size:clamp(20px,2.1cqw,30px);color:var(--green);display:block;white-space:nowrap;letter-spacing:-.4px}
+.train-win-amount strong small {font-size:12px;letter-spacing:normal}
+.train-win-amount span {font-size:12px}
+.train-advice-foot {width:100%;border-top:1px solid color-mix(in srgb,var(--green) 30%,transparent);padding-top:10px}
+.train-advice-foot p {flex:1 1 210px}
+.train-title h2,.train-price-editor h2 {font:600 19px/1.2 Georgia,serif}
+.train-sort {display:flex;gap:8px;align-items:end;max-width:100%;flex-wrap:wrap}
+#training-content .train-sort select {font-size:12px;height:32px}
+.train-scope {margin:12px 0;min-height:20px}
+.train-budget {display:inline-flex;align-items:center;gap:8px;color:var(--train-text);font-size:12px;margin-left:auto}
+#training-content #train-budget {width:132px;font-size:12px;min-height:30px;height:30px;margin:0;padding:4px 8px}
+#train-comparison-note:not(:empty) {margin-top:12px}
+#train-comparison-note:empty {display:none}
+#train-ranking {min-width:0}
+#training-content table {font-size:13px;width:100%;min-width:0;margin:0}
+#training-content table :is(td,th) {padding:8px 10px;text-align:right;white-space:nowrap;text-transform:none;letter-spacing:normal}
+#training-content table :is(td,th):first-child {text-align:left;white-space:normal}
+#training-content table th {font-size:12px;font-weight:600}
+#training-content table small,#train-chosen small,.train-price-line small {display:block;font:400 11px/1.35 'Segoe UI',sans-serif;color:var(--train-text,var(--muted))}
+.train-ranks [data-train-expand] {font-size:11px;padding:2px 6px;margin-left:6px}
+#training-content .train-ranks td:first-child {width:34%}
+#training-content .train-ranks td:first-child small {white-space:normal;overflow-wrap:anywhere}
+#training-content .train-ranks tr.train-best {background:var(--train-soft);box-shadow:inset 3px 0 var(--green)}
+#training-content .train-ranks .is-profit {color:var(--green)}
+.train-ranks[data-sort=net] td:nth-child(4),.train-ranks[data-sort=upfront] td:nth-child(3) {font-weight:700}
+#training-content .train-ranks .train-other {background:color-mix(in srgb,var(--game-head) 32%,var(--panel))}
+.train-ranks .train-other .train-row-item {padding-left:12px}
+#training-content .train-ranks td:last-child {width:4em}
+.train-market {margin-top:10px}
+#train-market-status {flex:1 1 180px}
+.train-plan {scroll-margin-top:12px;outline:none}
+.train-plan-heading {display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:14px 0}
+.train-plan-heading>.train-pair {flex:0 1 210px}
+#train-chosen {flex:1 1 215px}
+#train-chosen b {font-size:16px}
+#train-chosen small {margin-top:4px;font-size:12px}
+.train-plan-actions {justify-content:flex-start}
+#train-result {font-size:13px;line-height:1.55}
+.train-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 18px;margin:14px 0 18px;padding:12px 14px;background:var(--train-soft);border-block:1px solid var(--line)}
+.train-stats:empty {display:none}
+.train-stats small {display:block;font-size:12px;color:var(--train-text);margin-bottom:4px}
+.train-stats strong {font-size:18px;overflow-wrap:anywhere}
+.train-bill-heading {margin:12px 0 8px}
+#train-breakdown,#train-method-panel p,#train-methods {margin-top:12px}
+#training-content .train-row-item .item-icon {flex:none}
+#training-content .table-scroll {min-width:0}
+#train-observed,#train-milestones {margin-top:14px}
+#train-milestones .table-scroll {max-height:400px}
+.train-price-editor {
+  width:min(580px,95vw);
+  max-height:90vh;
+  overflow:auto;
+  color:var(--ink);
+  background:var(--panel);
+  border:1px solid var(--game-gold);
+  box-shadow:0 12px 65px #0005;
+  padding:20px;
+  border-radius:6px;
+}
+.train-price-editor::backdrop {background:#12150f88}
+.train-price-editor h2 {margin:0}
+.train-price-editor .field {margin:14px 0 8px}
+.train-price-editor .hint {margin:10px 0;font-size:12px}
+.train-price-line {display:grid;grid-template-columns:auto minmax(0,1fr) 118px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.train-price-line input {width:100%;margin:0;text-align:right}
+.train-price-line small {margin-top:3px}
+#craft-training:not([hidden]) {display:block;margin-top:12px;background:#284936;color:#fff4d6;border-color:#26432d;font-weight:600}
+.character-train {display:block;margin-top:6px;width:fit-content}
+.character-level-copy b label {cursor:text}
+@container (max-width:1070px) {
+  #training-content .train-ranks :is(td,th) {padding-inline:6px}
+  .train-unit {display:none}
+  .train-comparison,.train-advice {padding:14px}
+  .train-winner {gap:7px}
+  .train-win-amount {text-align:left}
+  #training-content #train-goal {padding:14px}
+  #training-content .train-shortcuts .train-link {margin-right:0}
+}
+@container (max-width:840px) {
+  #training-content .train-layout {grid-template-columns:minmax(0,1fr)}
+  #training-content #train-goal {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+  #train-goal>:is(h2,.block-summary,.block-summary-footer,.train-options,#train-unlocks) {grid-column:1/-1}
+  #train-goal .train-shortcuts {margin-top:12px}
+  #train-goal .train-options {justify-content:flex-start;gap:20px}
+  #training-content .train-unit {display:table-cell}
+}
+@container (max-width:650px) {
+  #training-content #train-goal {grid-template-columns:minmax(0,1fr)}
+  #train-goal .train-shortcuts {margin-top:0}
+  #training-content .train-unit {display:none}
+  #training-content .train-ranks :is(td,th) {padding-inline:5px;font-size:12px}
+  .train-win-amount {text-align:left}
+  .train-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

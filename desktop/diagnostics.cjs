@@ -24,6 +24,13 @@ async function run(window, updates, folder, shopping, offlineAttempts = [], aval
   assert.equal(result.actionsInitiallyCollapsed, true);
   assert.equal(result.noDefaultProfitGoal, true);
   assert.equal(result.modes.length, 18, JSON.stringify(errors));
+  if (process.argv.includes('--training-only')) {
+    result.training = await require('./training-diagnostics.cjs').run(window, folder);
+    assert.deepEqual(errors.filter(error => !error.startsWith('Failed to load resource')), []);
+    fs.writeFileSync(path.join(folder, 'diagnostics.json'), JSON.stringify(result, null, 2));
+    clearTimeout(timeout);
+    return;
+  }
   if(process.argv.includes('--session-only')) {
     result.gameSession=await require('./session-diagnostics.cjs').run(window,folder,sessionServices);
     assert.deepEqual(errors,[]);fs.writeFileSync(path.join(folder,'diagnostics.json'),JSON.stringify({result,errors},null,2));clearTimeout(timeout);return;

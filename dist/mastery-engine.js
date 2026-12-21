@@ -3,7 +3,14 @@ const level=(x,max=100)=>Math.min(max,Math.max(0,Math.floor(Number(x)||0))),base
 const patternCache=new Map();
 function matches(id,patterns){return patterns.some(p=>{if(!patternCache.has(p))patternCache.set(p,new RegExp('^'+p.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\?/g,'.').replace(/\*/g,'.*')+'$'));return patternCache.get(p).test(id)})}
 function applicable(r,data){return Object.values(data.nodes).map(n=>({...n,coefficient:n.bonuses.filter(b=>r.tier>=b.minTier&&r.tier<=b.maxTier&&matches(base(r),b.patterns)).reduce((s,b)=>s+b.coefficient,0),own:matches(base(r),n.patterns)})).filter(n=>n.coefficient>0).sort((a,b)=>Number(b.kind==='mastery')-Number(a.kind==='mastery')||Number(b.own)-Number(a.own)||a.name.localeCompare(b.name,'ru'))}
-function efficiency(r,levels,data){return applicable(r,data).reduce((s,n)=>s+level(levels[n.id],n.maxLevel)*n.coefficient,0)}
+// The same bonuses apply to all enchantments of a base item. Levels can change between renders.
+const factorsByData=new WeakMap();
+function efficiency(r,levels,data){
+ if(!factorsByData.has(data))factorsByData.set(data,new Map());
+ const factors=factorsByData.get(data),key=base(r)+'|'+r.tier;
+ if(!factors.has(key))factors.set(key,applicable(r,data).map(({id,coefficient,maxLevel})=>({id,coefficient,maxLevel})));
+ return factors.get(key).reduce((s,n)=>s+level(levels[n.id],n.maxLevel)*n.coefficient,0);
+}
 function cost(r,eff){return Math.ceil(r.basefocus*r.output*2**(-(Number(eff)||0)/10000)-1e-9)}
 function train(r,node,config,data){const table=data.templates[node.template],from=level(config.from,node.maxLevel),to=level(config.to,node.maxLevel);if(to<=from)return {valid:false,reason:'Целевой уровень должен быть выше начального.',rows:[]};if(!matches(base(r),node.patterns))return {valid:false,reason:'Этот предмет не прокачивает выбранный узел.',rows:[]};
  const steps=table.slice(from,to);if(steps.some(x=>r.tier<x.minTier||r.tier>x.maxTier))return {valid:false,reason:'Этот тир не подходит для всех выбранных уровней узла.',rows:[]};

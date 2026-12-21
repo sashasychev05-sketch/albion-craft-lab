@@ -48,7 +48,12 @@ function calculate(recipe,cfg,data,quote,saleQuote=()=>({price:0})){
   }
  }
  expand(recipe,amount,q,(progressive||cfg.chain)&&recipe.kind!=='food',productionTree);
- let materialCost=0,missing=planErrors.length>0,stale=false;const bill=[...mats.values()].map(m=>{let p=quote(m.id,m);const bufferApplied=bufferEligible(m)?number(cfg.buffer):0,buy=Math.max(0,Math.ceil(m.net*(1+bufferApplied/100)-1e-9)),rows=cfg.purchaseSplits?.[allocation.key(m.id,m,cfg.quality)];const split=rows===undefined?null:allocation.resolve(rows,buy,allocation.cities,city=>quote(m.id,{...m,cityOverride:city}));if(split)p={...p,price:split.valid?split.average:0,city:split.rows.filter(x=>x.quantity>0).map(x=>x.city).join(' + '),manual:false,age:split.stale?Infinity:0};const cost=split?split.total:buy*p.price;materialCost+=cost;missing ||=!(p.price>0)||!!split&&!split.valid;stale ||=p.age>24;return {...m,...p,buy,cost,bufferApplied,...(split?{allocation:split}:{})};});
+ // For a small shopping plan the first operation must be possible before anything is returned.
+ const firstCraft=new Map();
+ if(cfg.ensureFirstCraft&&amount>0)for(const m of rootMats){
+  firstCraft.set(m.id,(firstCraft.get(m.id)||0)+m.n);
+ }
+ let materialCost=0,missing=planErrors.length>0,stale=false;const bill=[...mats.values()].map(m=>{let p=quote(m.id,m);const bufferApplied=bufferEligible(m)?number(cfg.buffer):0,buy=Math.max(Math.ceil(firstCraft.get(m.id)||0),Math.ceil(m.net*(1+bufferApplied/100)-1e-9)),rows=cfg.purchaseSplits?.[allocation.key(m.id,m,cfg.quality)];const split=rows===undefined?null:allocation.resolve(rows,buy,allocation.cities,city=>quote(m.id,{...m,cityOverride:city}));if(split)p={...p,price:split.valid?split.average:0,city:split.rows.filter(x=>x.quantity>0).map(x=>x.city).join(' + '),manual:false,age:split.stale?Infinity:0};const cost=split?split.total:buy*p.price;materialCost+=cost;missing ||=!(p.price>0)||!!split&&!split.valid;stale ||=p.age>24;return {...m,...p,buy,cost,bufferApplied,...(split?{allocation:split}:{})};});
  const sales=cfg.saleAllocationMode==='demand'?allocation.demand(amount,cfg.saleDemand,allowed,saleQuote):cfg.saleSplits!==undefined&&cfg.saleSplits!==null?allocation.resolve(cfg.saleSplits,amount,allowed,saleQuote):null;
  if(sales&&amount<=0){sales.valid=false;sales.errors.push('Нет доступного объёма для продажи. Проверьте историю рынка и размер партии.');}
  const saleReady=sales?sales.valid&&amount>0:number(cfg.salePrice)>0;stale ||=!!sales?.stale;

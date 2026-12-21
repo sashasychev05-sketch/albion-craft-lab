@@ -1,5 +1,17 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),opt=(v,l=v)=>`<option value="${esc(v)}">${esc(l)}</option>`,catalog=window.PRICE_CATALOG,store=window.PriceBook,group=id=>id.replace(/^T\d+_/,'').replace(/_LEVEL[1-4]/,'').replace(/@[1-4]$/,'');
+// The item dump lists partial journals. The market trades their empty and full variants separately.
+const known=new Set(catalog.map(r=>r.id));
+for(const r of catalog.slice()){
+ if(!window.ECONOMY_DATA?.journals?.[r.id]?.validItems?.length)continue;
+ for(const [suffix,condition] of [['_EMPTY','пустой'],['_FULL','заполненный']]){
+  const id=r.id+suffix;
+  if(known.has(id))continue;
+  const name=/неполный/i.test(r.name)?r.name.replace(/неполный/i,condition):r.name+' · '+condition;
+  catalog.push({...r,id,name,quality:false});
+  known.add(id);
+ }
+}
 const families=new Map();for(const r of catalog){const key=group(r.id);if(!families.has(key))families.set(key,{key,name:r.name,id:r.id,search:'',items:[]});families.get(key).items.push(r);families.get(key).search+=(r.name+' '+r.id+' ').toLocaleLowerCase('ru-RU');}
 const panel=document.createElement('section');panel.id='prices-content';panel.hidden=true;panel.className='activity-content';document.querySelector('footer').before(panel);
 panel.innerHTML=`<section class="panel"><h2>Мои цены</h2><p class="hint">Заполните все тиры и зачарования выбранного предмета. Цены общие для персонажей, отдельно для каждого сервера, города и качества. Личная цена действует до появления проверенного предложения с более поздним временем. Время — время самого ордера, а не загрузки сайта. Цены из расчётов и рыночного сканера сохраняются здесь по предмету и городу.</p><div class="grid2"><label class="field">Поиск по названию или ID<input id="book-search" type="search" placeholder="Например, меч, жаркое, ткань"></label><label class="field">Предмет<select id="book-family"></select></label></div><div class="grid2"><label class="field">Город<select id="book-city">${['Bridgewatch','Fort Sterling','Lymhurst','Martlock','Thetford','Caerleon','Brecilien','Black Market'].map(c=>opt(c,c==='Black Market'?'Карлион · чёрный рынок':c)).join('')}</select></label><label class="field">Качество<select id="book-quality">${[1,2,3,4,5].map((q,i)=>opt(q,['Обычное','Хорошее','Выдающееся','Отличное','Шедевр'][i])).join('')}</select></label></div><p id="book-message" class="hint" role="status"></p><div id="book-table"></div><p class="hint">Закупка — купить предмет по ордеру продажи. Продажа ордером — выставить свой ордер. Мгновенная продажа — цена ордера покупки, включая чёрный рынок. Ручные цены не считаются гарантией оборота. Сохранённая цена остаётся с исходной датой до поступления более поздней.</p></section>`;
